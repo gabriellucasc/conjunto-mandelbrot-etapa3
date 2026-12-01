@@ -15,7 +15,7 @@ Implementação do conjunto de Mandelbrot em GPU com CUDA pelo método de *escap
 ├── codigos_auxiliares/        Compilação, coleta, validação e análise
 ├── resultados/
 │   ├── referencias/          Dados das Etapas 1 e 2
-│   └── <coleta>.dados/        Medições brutas, perfis, matrizes, tabelas e gráficos
+│   └── <coleta>.dados/        Medições brutas, perfis, tabelas, gráficos e validação
 ├── relatorio_etapa3.pdf      Relatório final da Etapa 3
 └── output/                   Executáveis, testes rápidos e validações locais (fora do Git)
 ```
@@ -108,7 +108,7 @@ python codigos_auxiliares/benchmark.py --preset oficial @opcoes --csv $csv --dry
 python codigos_auxiliares/benchmark.py --preset oficial @opcoes --csv $csv
 ```
 
-`--dry-run` mostra o plano. Use `--resume` para retomar o mesmo plano com o mesmo CSV. Para mudar a configuração ou rodar um preset isolado, escolha outro CSV. A pasta `.dados/` contém `plano.json`, `brutos/`, `perfil/`, `ref/` e o marcador `concluido`.
+`--dry-run` mostra o plano. Use `--resume` para retomar o mesmo plano com o mesmo CSV. Para mudar a configuração ou rodar um preset isolado, escolha outro CSV. A pasta `.dados/` contém `plano.json`, `brutos/`, `perfil/`, `ref/` e o marcador `concluido`. A pasta `ref/` guarda as matrizes `.bin` (64 MiB cada em 4096²) e não é versionada; os SHA-256 de cada matriz estão em `validacao.md`.
 
 ### 7. Validar os resultados
 
