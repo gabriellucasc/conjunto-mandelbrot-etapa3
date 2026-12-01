@@ -16,7 +16,8 @@ Implementação do conjunto de Mandelbrot em GPU com CUDA pelo método de *escap
 ├── resultados/
 │   ├── referencias/          Dados das Etapas 1 e 2
 │   └── <coleta>.dados/        Medições brutas, perfis, matrizes, tabelas e gráficos
-└── output/                   Executáveis, testes rápidos e validações locais
+├── relatorio_etapa3.pdf      Relatório final da Etapa 3
+└── output/                   Executáveis, testes rápidos e validações locais (fora do Git)
 ```
 
 O CSV consolidado e o registro do ambiente ficam em `resultados/`. O arquivo `gera_mandelbrot.py` contém a referência fornecida pelo professor.
@@ -47,6 +48,8 @@ O cálculo usa dupla precisão (FP64). A matriz `.bin` é `int32` em ordem de li
 - GPU NVIDIA, driver e CUDA Toolkit compatíveis com a arquitetura da GPU.
 - Windows com MSVC Build Tools x64 e Windows SDK, ou Linux com GCC e OpenMP.
 - Python 3, NumPy e matplotlib.
+
+A coleta oficial (30/11/2026) usou uma NVIDIA GeForce RTX 5060 (Blackwell, capacidade computacional 12.0, 30 SMs, razão FP32/FP64 de 64), Intel Core i7-14700KF com 32 GiB de RAM, Windows 11 com WDDM e *watchdog* (TDR) ativo, driver 621.40, CUDA Toolkit 13.3 e MSVC x64. Os detalhes estão em `resultados/cuda_20261130_183018_263.ambiente.md`.
 
 ## Como executar
 
@@ -138,19 +141,37 @@ Os caminhos de validação, tabelas e perfis partem de `<coleta>.dados/`.
 
 A versão principal deve produzir matrizes idênticas às do serial. Na comparação bruta com o professor, valem simultaneamente até **0,01% de pixels divergentes** e diferença absoluta máxima de **uma iteração**. Divergências toleradas exigem justificativa técnica. A variante sem FMA é registrada separadamente.
 
-Os testes históricos por emulação em CPU referem-se à versão anterior. O serial atual já foi compilado. A compilação CUDA e a validação da versão atual em GPU e contra o professor estão pendentes.
+Na coleta oficial, o serial e os três kernels produziram matrizes **idênticas à referência Python do professor** nos casos padrão e zoom de 4096² (0 pixels divergentes; mesmo SHA-256 entre serial, CUDA e Python). Todas as 198 execuções CUDA da versão principal reproduziram o SHA-256 do serial. A variante diagnóstica sem FMA diverge: 786 pixels (0,004685%, diferença máxima 461) no padrão e 19 310 pixels (0,115097%, diferença máxima 1208) no zoom. Isso mostra que a ordem e o arredondamento das operações FP64 decidem o resultado perto da fronteira do fractal. O relatório completo está em `resultados/cuda_20261130_183018_263.dados/validacao.md`.
+
+Os SHA-256 dos fontes registrados em `<coleta>.ambiente.md` foram calculados na cópia de trabalho do Windows, com fim de linha CRLF. No repositório os fontes estão com LF; convertidos para CRLF, reproduzem exatamente os valores registrados.
 
 ## Resultados
 
-*A preencher após a bateria oficial.*
+A bateria oficial (`resultados/cuda_20261130_183018_263.csv`) registrou **216 processos válidos**: 12 seriais e 204 CUDA em 68 configurações, com três rodadas embaralhadas e, em cada processo CUDA, um aquecimento e cinco repetições medidas. Nenhuma execução foi inválida ou inviável. Os tempos abaixo são medianas em 4096²; o total CUDA inclui H2D, kernel e D2H e exclui a escrita em disco.
+
+| Caso | Serial | Pixel (melhor bloco) | Realocação, R = 8 | Speedup máximo |
+|---|---:|---:|---:|---:|
+| Padrão | 7,480 s | 191,7 ms (8 × 32) | 189,0 ms | 39,6× |
+| Zoom | 3,448 s | 146,4 ms (8 × 8) | 102,9 ms | 33,5× |
+
+- **Blocos:** as 11 geometrias tiveram 26 registradores por thread e ocupação teórica de 100%, exceto 32 × 32 (66,7%). Blocos estreitos (largura 8) foram os mais rápidos, sobretudo no zoom, por agruparem órbitas de custo parecido no mesmo warp.
+- **Divergência de warps:** no zoom, a Realocação elevou a eficiência SIMT de 54,4% (Pixel 16 × 16) para 87,5% com R = 8 e reduziu o tempo total em 32,8%. No padrão, em que o Pixel já tinha 95,6% de SIMT, o ganho foi de 2,7%. O Dinâmico manteve o SIMT do Pixel e ficou cerca de 0,4% mais lento.
+- **Balanceamento:** os FBCs de tempo entre SMs ficaram abaixo de 0,007 em todos os kernels; a distribuição pelo hardware ou pelas filas já equilibra os SMs. O problema central é a ociosidade das lanes dentro do warp, não a carga entre SMs.
+- **Escalabilidade forte** (Dinâmico, 1 → 30 SMs): speedup de 27,8× (eficiência 92,8%) no padrão e 26,5× (88,5%) no zoom.
+- **Escalabilidade fraca** (pixels por SM constantes, 1, 4 e 16 SMs): o kernel ficou em cerca de 5,5 s em todos os pontos (eficiência de 100–102%).
+- **Transferências:** em 4096², a D2H da matriz levou 4,7 ms (cerca de 2,4% do total). *Pinned* atingiu 14,3 GB/s, contra 8,2–11 GB/s da memória paginável. A sobreposição por faixas reduziu o total em cerca de 2,3%.
+- **FMA:** a variante sem FMA foi cerca de 3% mais lenta e divergiu da referência; a FMA explícita é necessária para a igualdade com o professor.
+- **Comparação entre etapas** (padrão, contextual: máquinas, compiladores e seriais diferentes): OpenMP 9,95× com 12 threads, MPI 8,68× com 12 processos e CUDA 39,6× com 30 SMs.
+
+Tabelas e gráficos estão em `resultados/cuda_20261130_183018_263.dados/tabelas/` e `graficos/`.
 
 ## Relatório
 
-*A adicionar após a análise dos resultados.*
+A metodologia, os resultados e a discussão estão em [relatorio_etapa3.pdf](relatorio_etapa3.pdf).
 
 ## Nota de Transparência sobre o Uso de IA
 
-Declaramos o uso de Claude Code no planejamento, na implementação inicial e nos scripts, de ChatGPT na organização dos requisitos e da metodologia e de Codex na revisão técnica, nas correções, na compilação serial e na documentação. A revisão e a validação finais ficam a cargo dos autores.
+Declaramos que este projeto contou com o auxílio das ferramentas de IA **Claude Code (Anthropic), ChatGPT (OpenAI) e Codex (OpenAI)**, exclusivamente para as tarefas de: planejamento, implementação inicial e elaboração dos scripts (Claude Code); organização dos requisitos, contextualização acadêmica, orientação metodológica, acompanhamento da coleta e interpretação dos resultados (ChatGPT); e auditoria técnica, correções e revisão dos scripts, compilação serial, documentação e elaboração e conferência do relatório em LaTeX (Codex). Como autores, atestamos que revisamos, testamos e validamos criticamente todo o conteúdo gerado, assumindo total e exclusiva responsabilidade pela correção lógica do código, precisão dos relatórios de desempenho e integridade acadêmica do material entregue.
 
-**Gabriel Oliveira Lucas César — [data] — [assinatura]**  
-**Ronaldo Ribeiro Porto Filho — [data] — [assinatura]**
+**Gabriel Oliveira Lucas César — 01/12/2026**  
+**Ronaldo Ribeiro Porto Filho — 01/12/2026**
