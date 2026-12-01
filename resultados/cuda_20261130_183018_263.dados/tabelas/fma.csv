@@ -1,0 +1,3 @@
+caso,width,kernel,bloco,variante,identico_ao_sequencial,pixels_divergentes,percentual_divergente,diferenca_maxima,dentro_criterio_5_5,t_kernel_fma_s,t_kernel_sem_fma_s,ganho_fma
+padrao,4096,pixel,16x16,cuda-sem-fma,False,786,0.004685,461,False,0.192990528,0.199068385,1.03149303
+zoom,4096,pixel,16x16,cuda-sem-fma,False,19310,0.115097,1208,False,0.152099584,0.15680432,1.03093195

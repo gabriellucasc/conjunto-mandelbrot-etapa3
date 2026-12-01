@@ -1,0 +1,58 @@
+versao=cuda
+aritmetica=professor-i-v2-fma
+kernel=realocacao
+bloco=256x1
+grade=180x1
+blocos_persistentes=180 (blocos ativos por SM x SMs)
+rodada_iter=16
+faixas=16 (pedidas 16)
+linhas_por_faixa=256
+sobreposicao=ligada
+sms_alvo=30
+gpu=NVIDIA GeForce RTX 5060
+compute_capability=12.0
+sms=30
+memoria_global_bytes=8518369280
+l2_bytes=25165824
+clock_sm_khz=2595000
+clock_memoria_khz=14001000
+barramento_memoria_bits=128
+warp=32
+max_threads_por_bloco=1024
+max_threads_por_sm=1536
+registradores_por_sm=65536
+memoria_compartilhada_por_sm_bytes=102400
+motores_copia=1
+limite_tempo_kernel=1
+razao_fp32_fp64=64
+driver_cuda=13.5
+runtime_cuda=13.5
+nvcc=13.3.73
+compilador_host=MSVC 195136260
+kernel_sm_binario=120
+kernel_ptx=120
+registradores_por_thread=28
+memoria_local_bytes=0
+memoria_compartilhada_estatica_bytes=4
+memoria_constante_bytes=104
+max_threads_bloco_kernel=1024
+blocos_ativos_por_sm=6
+ocupacao_teorica=1.0000
+tempo_h2d=evento: copia dos parametros para __constant__
+tempo_kernel=eventos: soma dos intervalos de cada lancamento por faixa
+tempo_d2h=eventos: soma das copias D2H das faixas, no stream de copia (pinned)
+tempo_total=evento: inicio da H2D ate o fim da ultima D2H; setup e escrita excluidos
+tempo_sobreposto=residuo h2d + kernel + d2h - total; sobreposicao aumenta,
+  lacunas entre eventos e reset de filas reduzem o residuo
+tempo_total_host=relogio do host em volta do mesmo intervalo (diagnostico)
+setup=contexto CUDA, consultas, sondagem de SMs, cudaMalloc, host e eventos
+aquecimento=execucoes completas descartadas antes das repeticoes medidas
+metricas=medianas das repeticoes; valores individuais em _reps.csv
+escrita=binario e PPM opcional; CSV e metadados excluidos
+passos_warp=soma, sobre os warps, das iteracoes do laco de escape que o
+  warp executou (= maior numero de atualizacoes entre suas lanes, por rodada em
+  realocacao); pixel/dinamico: calculado no host a partir da matriz e
+  do mapeamento fixo; realocacao: contado em uma execucao extra
+eficiencia_simt=trabalho_total / (32 x passos_warp); 1 = nenhuma lane
+  ociosa no laco de escape
+sms_alvo=SMs que podem trabalhar (--sms ou todos): denominador da eficiencia

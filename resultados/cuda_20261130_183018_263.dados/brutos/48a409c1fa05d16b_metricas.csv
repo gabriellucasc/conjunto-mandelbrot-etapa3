@@ -1,0 +1,2 @@
+versao,threads,schedule,chunk,width,height,max_iter,real_a,real_b,imag_a,imag_b,tempo_calculo_s,tempo_escrita_s,carga_min,carga_media,carga_max,fator_balanceamento,trabalho_min,trabalho_media,trabalho_max
+sequencial,1,nenhum,0,4096,4096,1000,-2,1,-1.5,1.5,7.479556300,0.038172200,7.479556300,7.479556300,7.479556300,0.000000,2895089608,2895089608.000,2895089608

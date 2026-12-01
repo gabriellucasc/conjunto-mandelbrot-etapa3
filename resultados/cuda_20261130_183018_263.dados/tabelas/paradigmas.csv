@@ -1,0 +1,9 @@
+caso,paradigma,configuracao,p,unidade,tempo_s,tempo_kernel_s,t_seq_s,speedup,eficiencia_pct
+padrao,CUDA,CUDA pixel (melhor bloco): pixel 8x32,30,SMs,0.191668091,0.191105408,7.4795563,39.023482,130.078273
+padrao,CUDA,CUDA melhor configuração: realocacao 256x1,30,SMs,0.188980957,0.188366401,7.4795563,39.5783597,131.927866
+padrao,OpenMP (Etapa 1),"dynamic,4",12,threads,0.700999975,,6.97650003,9.95221153,82.9350961
+padrao,MPI (Etapa 2),"Cíclica, chunk 16",12,processos,0.8042582,,6.98249996,8.68191329,72.3492774
+zoom,CUDA,CUDA pixel (melhor bloco): pixel 8x8,30,SMs,0.146388,0.146010048,3.4476614,23.5515302,78.5051006
+zoom,CUDA,CUDA melhor configuração: realocacao 256x1,30,SMs,0.10290509,0.102508127,3.4476614,33.5033126,111.677709
+zoom,OpenMP (Etapa 1),"dynamic,1",12,threads,0.322999954,,3.097,9.58823667,79.9019722
+zoom,MPI (Etapa 2),"Cíclica, chunk 4",12,processos,0.4300169,,3.08899999,7.18343857,59.8619881
